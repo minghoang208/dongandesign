@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đồng An Design Notes</title>
+<style>
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(assets/fonts/inter-tight.woff) format("woff"); }
+@font-face { font-family: "Inter Tight"; font-style: italic; font-weight: 100 900; font-display: swap; src: url(assets/fonts/inter-tight-italic.woff) format("woff"); }
+@font-face { font-family: "UVF BankGothic Md BT"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/uvf-bankgothic.woff) format("woff"); }
+@font-face { font-family: "VNI-Park"; font-style: normal; font-weight: 400; font-display: swap; src: url(assets/fonts/vni-park.woff) format("woff"); }
+/* Layout: hero xanh dương chữ trái, logo phải; menu neo dạng chữ gạch chân; các mục xếp dọc, ngăn bằng đường kẻ mảnh, nền phẳng */
+:root {
+  color-scheme: light;
+  --blue: #0054A6;
+  --green: #00A651;
+  --pink: #EC008C;
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --fg: #0F2540;
+  --muted: #5B6F88;
+  --line: #DCE3EC;
+  --chip: #EEF2F7;
+  --link: #0054A6;
+  --hero-fg: #FFFFFF;
+  --hero-soft: rgba(255,255,255,.78);
+  --hero-chip: rgba(255,255,255,.14);
+  --hero-chip-line: rgba(255,255,255,.32);
+  --note-bg: rgba(0,0,0,.18);
+  --warn-bg: #FFF4DB;
+  --warn-line: #F0D28A;
+  --warn-fg: #6B4A00;
+  --font-display: "UVF BankGothic Md BT", "Inter Tight", system-ui, sans-serif;
+  --font-body: "Inter Tight", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-slogan: "VNI-Park", cursive;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1626; --surface: #13233A; --fg: #E8EFF9; --muted: #92A6C2; --line: #243955; --chip: #1B2F4B; --link: #9CC7F5;
+    --note-bg: rgba(0,0,0,.28);
+    --warn-bg: #3A2F12; --warn-line: #6B5520; --warn-fg: #F5D98A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1626; --surface: #13233A; --fg: #E8EFF9; --muted: #92A6C2; --line: #243955; --chip: #1B2F4B; --link: #9CC7F5;
+  --note-bg: rgba(0,0,0,.28);
+  --warn-bg: #3A2F12; --warn-line: #6B5520; --warn-fg: #F5D98A;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+img { max-width: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+a { color: inherit; }
+.wrap {
+  max-width: 1160px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* HERO */
+.hero {
+  background: var(--blue);
+  color: var(--hero-fg);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 2.5rem);
+  padding-bottom: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+.eyebrow {
+  display: flex; gap: .75rem; align-items: center; flex-wrap: wrap;
+  font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--hero-soft); font-weight: 600;
+}
+.eyebrow b { color: #fff; }
+.hero h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: clamp(1.9rem, 4.6vw, 3.4rem);
+  line-height: 1.1;
+  margin: 1rem 0 .75rem;
+  text-transform: uppercase;
+  text-wrap: balance;
+  letter-spacing: .01em;
+}
+.slogan {
+  font-family: var(--font-slogan);
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  color: #FFC2E4;
+  margin: 0 0 1.5rem;
+  line-height: 1.3;
+}
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.chip {
+  display: inline-flex; align-items: center; gap: .4rem;
+  padding: .4rem .85rem; border-radius: 999px;
+  background: var(--hero-chip); border: 1px solid var(--hero-chip-line);
+  font-size: 13px; font-weight: 500; color: #fff; text-decoration: none;
+}
+a.chip:hover { background: rgba(255,255,255,.26); }
+a.chip:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.contact { margin: 1rem 0 0; font-size: 13.5px; color: var(--hero-soft); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.mail { color: #fff; font-weight: 600; user-select: all; overflow-wrap: anywhere; }
+.mail-copy {
+  font: inherit; font-size: 12px; font-weight: 600; color: #fff; cursor: pointer;
+  background: var(--hero-chip); border: 1px solid var(--hero-chip-line); border-radius: 999px; padding: .15rem .65rem;
+}
+.mail-copy:hover { background: rgba(255,255,255,.26); }
+.mail-copy:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.logo-tile {
+  background: #fff; border-radius: 28px; padding: 2rem;
+  display: grid; place-items: center;
+  box-shadow: 0 18px 50px rgba(0,20,60,.35);
+  max-width: 380px; margin-left: auto; width: 100%;
+}
+.logo-tile img { width: 100%; max-width: 280px; height: auto; display: block; }
+
+/* NAV */
+.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.nav-scroll { display: flex; gap: .4rem; overflow-x: auto; padding-block: .7rem; scrollbar-width: none; }
+.nav-scroll::-webkit-scrollbar { display: none; }
+.nav a {
+  flex: none; text-decoration: none; white-space: nowrap;
+  padding: .4rem .9rem; border-radius: 999px;
+  background: var(--chip); color: var(--blue);
+  font-size: 13px; font-weight: 600; border: 1px solid transparent;
+}
+.nav a:hover { border-color: var(--blue); }
+.nav a:focus-visible, .copy:focus-visible, .to-top:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.nav a.on { background: var(--blue); color: #fff; }
+
+/* SECTIONS */
+main { padding-block: 2rem 5rem; display: grid; gap: 1.5rem; }
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+  padding: 1.5rem; min-width: 0;
+  box-shadow: 0 1px 2px rgba(15,37,64,.05);
+}
+.card-head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; margin-bottom: 1.1rem; }
+.card h2 { font-family: var(--font-display); font-weight: 400; font-synthesis: none; font-size: 1.25rem; line-height: 1.25; margin: 0; color: var(--blue); text-wrap: balance; }
+.card p.sub { margin: .2rem 0 0; color: var(--muted); font-size: 13.5px; }
+
+/* logo shown */
+.logo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; }
+.logo-box {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px;
+  padding: 1.25rem; display: grid; place-items: center; min-width: 0;
+}
+.logo-box img { max-width: 100%; height: auto; max-height: 180px; display: block; }
+.logo-box.wide { grid-column: span 1; }
+.cap { font-size: 12.5px; color: var(--muted); margin: .5rem 0 0; text-align: center; }
+.cap b { color: var(--fg); font-weight: 600; }
+.logo-box.dark { background: var(--blue); border-color: var(--blue); }
+.fig { margin: 0; min-width: 0; }
+.sub-h { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 1.75rem 0 .8rem; font-weight: 700; }
+.logo-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-line); }
+.warn { margin: 1rem 0 0; padding: .75rem 1rem; border-radius: 12px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-fg); font-size: 13.5px; }
+.slogan-demo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.ramps { display: grid; gap: 1.1rem; }
+.ramp h4 { margin: 0 0 .45rem; font-size: 13px; font-weight: 700; }
+.vrow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .5rem; }
+.vchip { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; color: inherit; text-align: left; min-width: 0; }
+.vfill { display: flex; align-items: flex-end; height: 56px; border-radius: 10px; padding: .4rem .5rem; font-size: 11.5px; font-weight: 700; line-height: 1.15; }
+.vfill.edge { box-shadow: inset 0 0 0 1px var(--line); }
+.vmeta { display: block; margin-top: .3rem; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vchip:hover .vfill { transform: translateY(-2px); }
+.vchip:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; border-radius: 10px; }
+.sd { border-radius: 16px; padding: 1.6rem 1rem; text-align: center; border: 1px solid var(--line); }
+.mascot-wrap { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.rules { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; font-size: 14px; }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .6rem; }
+.ico {
+  display: grid; justify-items: center; gap: .45rem; padding: .85rem .4rem .7rem;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+  color: var(--blue); cursor: pointer; font: inherit; min-width: 0;
+}
+.ico span { font-size: 11.5px; color: var(--muted); text-align: center; line-height: 1.25; }
+.ico:hover { border-color: var(--pink); color: var(--pink); }
+.ico:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+.units { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; align-items: start; }
+.unit { border: 1px solid var(--line); border-radius: 16px; padding: 1.1rem 1.1rem .6rem; min-width: 0; }
+.unit h3 { margin: 0 0 .5rem; font-size: 14px; display: flex; align-items: center; gap: .5rem; }
+.unit h3 i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.count { margin-left: auto; font-size: 11.5px; font-weight: 700; color: var(--muted); background: var(--chip); border-radius: 999px; padding: .05rem .55rem; font-variant-numeric: tabular-nums; }
+.unit ul { list-style: none; margin: 0; padding: 0; }
+.unit li { padding: .55rem 0; border-top: 1px solid var(--line); font-size: 14px; }
+.fbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.fb { margin: 0; border-radius: 18px; padding: .9rem; min-width: 0; color: #fff;
+  background: linear-gradient(160deg, #0A3F8F 0%, #0054A6 55%, #003A78 100%);
+  box-shadow: 0 6px 18px rgba(0,60,140,.22); }
+.fb figcaption { font-family: var(--font-display); font-size: 13px; letter-spacing: .04em; text-transform: uppercase; text-align: center; margin: 0 0 .65rem; }
+.fbf { display: grid; gap: 6px; aspect-ratio: 1 / 1; padding: 6px; border-radius: 12px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); }
+.fbf .b { background: #fff; color: #0054A6; border-radius: 6px; display: grid; place-content: center; text-align: center; gap: .1rem; padding: 2px; min-width: 0; min-height: 0; overflow: hidden; }
+.fbf .b b { font-size: 11px; line-height: 1.2; font-weight: 700; }
+.fbf .b span { font-size: 10.5px; line-height: 1.2; font-variant-numeric: tabular-nums; color: #3A6FA8; }
+.fbf .b.s span { font-size: 9px; }
+.sgroup + .sgroup { margin-top: 1.25rem; }
+.shead { display: flex; align-items: center; gap: .6rem; font-size: 13px; font-weight: 700; margin-bottom: .35rem; }
+.badge2 { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; padding: .12rem .5rem; border-radius: 6px; }
+.badge2.cm { background: #FFE6F4; color: #A8005F; }
+.badge2.rg { background: #E3ECF8; color: #0054A6; }
+:root[data-theme="dark"] .badge2.cm { background: #3A1830; color: #FFB3DD; }
+:root[data-theme="dark"] .badge2.rg { background: #1B2F4B; color: #9CC7F5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .badge2.cm { background: #3A1830; color: #FFB3DD; } :root:not([data-theme="light"]) .badge2.rg { background: #1B2F4B; color: #9CC7F5; } }
+.slist { list-style: none; margin: 0; padding: 0; }
+.slist li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .6rem 0; border-top: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+.slist .sn small { color: var(--muted); font-size: 12.5px; margin-left: .35rem; }
+.slist .sv { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.slist.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2.5rem; }
+@media (max-width: 820px) { .slist.cols { grid-template-columns: minmax(0, 1fr); } }
+.vni { font-family: var(--font-slogan); font-weight: 400; font-synthesis: none; }
+.sd .vni { font-family: var(--font-slogan); font-size: clamp(1.2rem, 2.6vw, 1.7rem); line-height: 1.35; display: block; text-wrap: balance; }
+.sd.light { background: #fff; }
+.sd.light .vni { color: var(--pink); }
+.sd.dark { background: var(--blue); border-color: var(--blue); }
+.sd.dark .vni { color: #fff; }
+.lead { margin: 1.1rem 0 0; max-width: 72ch; }
+.meanings { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.1rem 1.5rem; }
+.mean { min-width: 0; }
+.mean h4 { margin: 0 0 .3rem; font-size: 14px; display: flex; gap: .5rem; align-items: baseline; }
+.mean h4 i { flex: none; width: 10px; height: 10px; border-radius: 50%; display: inline-block; transform: translateY(1px); }
+.mean p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.spec { margin: 0; display: grid; border-top: 1px solid var(--line); }
+.spec > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.spec dt { font-weight: 700; font-size: 13.5px; }
+.spec dd { margin: 0; font-size: 14px; }
+.dl-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem 1.5rem; }
+.dl-group { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.dl-group h4 { margin: 0 0 .1rem; font-size: 13px; color: var(--fg); font-weight: 700; }
+.dl {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  text-decoration: none; padding: .5rem .8rem; border-radius: 10px;
+  background: var(--chip); color: var(--blue); font-size: 13.5px; font-weight: 600; border: 1px solid transparent;
+}
+.dl::after { content: "↗"; font-weight: 700; flex: none; }
+.dl:hover { border-color: var(--blue); }
+.dl:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+/* colors */
+.swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+.sw {
+  border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
+  background: var(--surface); text-align: left; padding: 0; cursor: pointer; font: inherit; color: inherit;
+}
+.sw .fill { height: 96px; display: flex; align-items: flex-end; padding: .7rem .9rem; color: #fff; font-weight: 700; font-size: 1.05rem; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+.sw .meta { padding: .7rem .9rem .85rem; font-size: 12.5px; color: var(--muted); }
+.sw .meta b { display: block; color: var(--fg); font-size: 13.5px; margin-bottom: .1rem; }
+.sw .meta span { font-variant-numeric: tabular-nums; display: block; }
+.sw:hover { border-color: var(--blue); }
+.sw:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+
+/* fonts */
+.fonts { display: grid; gap: 1.5rem; }
+.frow { border: 1px solid var(--line); border-radius: 16px; padding: 1.25rem; min-width: 0; }
+.fhead { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.fhead .aa { font-size: 3rem; line-height: 1; color: var(--blue); min-width: 4rem; }
+.fname { flex: 1 1 200px; min-width: 0; }
+.fname h3 { margin: 0; font-size: 1.05rem; }
+.fname p { margin: .1rem 0 0; color: var(--muted); font-size: 13.5px; }
+.fhead .dl { flex: none; }
+.spec-big { margin: 0 0 1rem; font-size: clamp(1.15rem, 2.6vw, 1.6rem); line-height: 1.3; overflow-wrap: anywhere; font-synthesis: none; }
+.spec-body { margin: 0 0 1rem; max-width: 70ch; }
+.glyphs { margin: 0; font-size: 1.05rem; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+.weights { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-bottom: 1rem; font-size: 1.1rem; }
+.frow .warn { margin-top: 1rem; }
+
+.to-top {
+  position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--blue); color: #fff; display: grid; place-items: center;
+  box-shadow: 0 8px 24px rgba(0,40,100,.35); z-index: 30;
+}
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  background: var(--fg); color: var(--bg); padding: .55rem 1rem; border-radius: 999px;
+  font-size: 13px; font-weight: 600; z-index: 40; max-width: calc(100% - 32px);
+}
+.footer { border-top: 1px solid var(--line); padding-block: 1.5rem calc(2rem); color: var(--muted); font-size: 13px; }
+
+
+/* Giao diện gọn: nền phẳng, đường kẻ mảnh, bo góc nhỏ, không đổ bóng */
+.hero { padding-bottom: 2.5rem; }
+.hero-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 3rem; }
+.eyebrow { font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 500; color: var(--hero-soft); }
+.hero h1 { font-size: clamp(1.7rem, 4vw, 2.7rem); margin: .6rem 0 .6rem; letter-spacing: 0; }
+.slogan { margin-bottom: 1.25rem; }
+.intro { margin: 0 0 1.1rem; max-width: 60ch; color: var(--hero-soft); font-size: 15px; }
+.chips { gap: .3rem 1.4rem; margin: 0 0 1.1rem; }
+.chip { padding: 0; border: 0; border-bottom: 1px solid rgba(255,255,255,.55); border-radius: 0; background: none; }
+a.chip:hover { background: none; border-bottom-color: #fff; }
+.mail-copy { background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.55); border-radius: 0; padding: 0; }
+.mail-copy:hover { background: none; border-bottom-color: #fff; }
+.logo-tile { border-radius: 8px; padding: 1.5rem; box-shadow: none; max-width: 300px; }
+.logo-tile img { max-width: 220px; }
+.nav-scroll { gap: 1.5rem; padding-block: 0; }
+.nav a { padding: .8rem .1rem; border-radius: 0; background: none; color: var(--muted); font-weight: 500; border: 0; border-bottom: 2px solid transparent; }
+.nav a:hover { color: var(--link); background: none; }
+.nav a.on { background: none; color: var(--link); border-bottom-color: var(--link); }
+main { gap: 2.5rem; padding-block: 0 4rem; }
+.card { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; box-shadow: none; padding: 2.25rem 0 0; }
+main > .card:first-child { border-top: 0; padding-top: 2.25rem; }
+.row { gap: 2.5rem; }
+.card h2 { font-size: 1.5rem; color: var(--link); }
+.card-head { margin-bottom: 1.25rem; }
+.sub-h { font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--fg); margin: 2rem 0 .75rem; }
+.logo-box, .badge, .warn, .sw, .sd, .unit, .frow, .ico { border-radius: 6px; }
+.vfill { border-radius: 4px; }
+.vchip:hover .vfill { transform: none; }
+.ico { color: var(--link); }
+.ico:hover { border-color: var(--link); color: var(--link); }
+.count { background: none; padding: 0; font-weight: 500; }
+.fb { border-radius: 8px; background: var(--blue); box-shadow: none; }
+.fbf { border-radius: 6px; background: none; border: 1px solid rgba(255,255,255,.4); }
+.dl { background: none; border: 0; padding: 0; border-radius: 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; justify-content: flex-start; font-weight: 500; }
+.dl::after { content: none; }
+.dl:hover { text-decoration-thickness: 2px; }
+.fhead .dl { border: 1px solid var(--line); border-radius: 6px; padding: .45rem .9rem; text-decoration: none; }
+.fhead .aa { color: var(--link); }
+.to-top { width: 40px; height: 40px; border-radius: 6px; box-shadow: none; }
+.toast { border-radius: 6px; }
+
+@media (max-width: 820px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .logo-tile { margin: 0; max-width: 240px; order: -1; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .swatches { grid-template-columns: minmax(0, 1fr); }
+  .sw { display: grid; grid-template-columns: 110px minmax(0, 1fr); }
+  .sw .fill { height: 100%; min-height: 84px; }
+  .logo-grid { grid-template-columns: minmax(0, 1fr); }
+  .logo-trio { grid-template-columns: minmax(0, 1fr); }
+  .slogan-demo { grid-template-columns: minmax(0, 1fr); }
+  .mascot-wrap { grid-template-columns: minmax(0, 1fr); }
+  .vrow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .spec > div { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Ghi chú thiết kế</div>
+        <h1>Trường Cao đẳng Công nghệ cao Đồng An TP.HCM</h1>
+        <p class="slogan"><span class="vni" role="img" aria-label="Thạo nghề - Vững nghiệp - Kiến tạo tương lai">Thaïo ngheâè - Vöõng nghieâïp - Kieâén taïo töông lai</span></p>
+        <ul class="chips" aria-label="Kênh truyền thông">
+          <li><a class="chip" href="https://dongan.edu.vn/" target="_blank" rel="noopener">Website</a></li>
+          <li><a class="chip" href="https://www.facebook.com/caodangcongnghecaodongan.hcm" target="_blank" rel="noopener">Facebook</a></li>
+          <li><a class="chip" href="https://www.instagram.com/caodangdongan" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a class="chip" href="https://zalo.me/1613705797675651950" target="_blank" rel="noopener">Zalo OA</a></li>
+          <li><a class="chip" href="https://tuyensinh.dongan.edu.vn/dang-ky-xet-tuyen.html" target="_blank" rel="noopener">Tuyển sinh</a></li>
+        </ul>
+        <p class="intro">Đây là nơi tra cứu nhanh logo, màu sắc, font chữ và kích thước ấn phẩm của Trường Cao đẳng Công nghệ cao Đồng An TP.HCM. Mọi sản phẩm truyền thông của trường nên làm theo các quy chuẩn ở đây để giữ một diện mạo thống nhất.</p>
+        <p class="contact">Liên hệ về thiết kế: <span class="mail">dongan@dongan.edu.vn</span>
+          <button class="copy mail-copy" type="button" data-copy="dongan@dongan.edu.vn">Sao chép</button>
+        </p>
+      </div>
+      <div class="logo-tile">
+        <img src="assets/img/logo-icon.png" alt="Logo Trường Cao đẳng Công nghệ cao Đồng An TP.HCM" width="560" height="626">
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav" aria-label="Mục lục">
+  <div class="wrap">
+    <div class="nav-scroll" id="navlinks">
+      <a href="#logo">Logo</a>
+      <a href="#triet-ly">Triết lý và slogan</a>
+      <a href="#mau-sac">Màu sắc</a>
+      <a href="#cmyk">Hệ màu in CMYK</a>
+      <a href="#kieu-chu">Kiểu chữ</a>
+      <a href="#linh-vat">Linh vật và icon</a>
+      <a href="#don-vi">Đơn vị trực thuộc</a>
+      <a href="#facebook">Size Facebook</a>
+      <a href="#pho-bien">Size phổ biến</a>
+      <a href="#quy-tac">Quy tắc chung</a>
+      <a href="#da-nen-tang">Đa nền tảng</a>
+      <a href="#su-kien">Sự kiện</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="card" id="logo">
+    <div class="card-head">
+      <div><h2>Logo</h2><p class="sub">Quy chuẩn sử dụng logo</p></div>
+    </div>
+    <div class="logo-grid">
+      <div>
+        <div class="logo-box"><img src="assets/img/logo-icon.png" alt="Logo dọc, không kèm tên trường" width="560" height="626"></div>
+        <p class="cap">Logo biểu tượng</p>
+      </div>
+      <div>
+        <div class="logo-box"><img src="assets/img/logo-horizontal.png" alt="Logo ngang, kèm tên trường và slogan" width="1100" height="193"></div>
+        <p class="cap">Logo ngang, kèm tên trường và slogan</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Các bản màu khác</h3>
+    <div class="logo-trio">
+      <figure class="fig">
+        <div class="logo-box"><img src="assets/img/logo-black.png" alt="Logo bản màu đen" width="560" height="626"></div>
+        <figcaption class="cap"><b>Bản đen</b> <span class="badge">Hạn chế sử dụng</span></figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="logo-box"><img src="assets/img/logo-gold.jpg" alt="Logo bản vàng gold" width="560" height="626"></div>
+        <figcaption class="cap"><b>Bản vàng gold</b></figcaption>
+      </figure>
+      <figure class="fig">
+        <div class="logo-box dark"><img src="assets/img/logo-white.png" alt="Logo bản màu trắng" width="560" height="626"></div>
+        <figcaption class="cap"><b>Bản trắng</b>, dùng trên nền màu hoặc nền tối</figcaption>
+      </figure>
+    </div>
+    <p class="warn"><b>Lưu ý:</b> Hạn chế sử dụng bản màu đen. Ưu tiên dùng bản màu chuẩn.</p>
+
+    <h3 class="sub-h">Tệp tải xuống</h3>
+    <div class="dl-groups">
+      <div class="dl-group">
+        <h4>Bản gốc</h4>
+        <a class="dl" href="https://drive.google.com/file/d/1uwoGxUI3kIinC9cYK48LgxoTlCJ7wZzp/view?usp=drive_link" target="_blank" rel="noopener">File vector</a>
+      </div>
+      <div class="dl-group">
+        <h4>Logo màu chuẩn</h4>
+        <a class="dl" href="https://drive.google.com/file/d/13J_GHgvX7Rm5Cpg_4RJVFX2K61ClYuwk/view?usp=drive_link" target="_blank" rel="noopener">Logo nền trắng</a>
+        <a class="dl" href="https://drive.google.com/file/d/1ps14nLptFIq4g5aF4HaOPJoRA8DV0OaQ/view?usp=drive_link" target="_blank" rel="noopener">Logo không nền</a>
+        <a class="dl" href="https://drive.google.com/file/d/1f54oJBAEv4-cZpRoGO6wubRCkSUFqzZF/view?usp=drive_link" target="_blank" rel="noopener">Logo đầy đủ không nền</a>
+        <a class="dl" href="https://drive.google.com/file/d/1ZaS_QvQrs5-tpUCd_EpPICB6HfuHH1q4/view?usp=drive_link" target="_blank" rel="noopener">Logo kèm chữ không nền</a>
+      </div>
+      <div class="dl-group">
+        <h4>Logo viền trắng</h4>
+        <a class="dl" href="https://drive.google.com/file/d/1p-st6Q31Z01PGLFfmpwCdLHzMww4Hbl2/view?usp=drive_link" target="_blank" rel="noopener">Logo viền trắng 1</a>
+        <a class="dl" href="https://drive.google.com/file/d/1dUUZ-kAeobIiDYj-OOZIH-lrDnQh_7Ep/view?usp=drive_link" target="_blank" rel="noopener">Logo viền trắng 2</a>
+        <a class="dl" href="https://drive.google.com/file/d/1lnaQMqLxJ09wCz9rU1ECJbrnb6GDsXbK/view?usp=drive_link" target="_blank" rel="noopener">Logo đầy đủ viền trắng</a>
+      </div>
+      <div class="dl-group">
+        <h4>Bản màu khác</h4>
+        <a class="dl" href="https://drive.google.com/file/d/16MK_lAdceeQsE07AW8Q5pTRnuSxl1Zci/view?usp=drive_link" target="_blank" rel="noopener">Logo đen</a>
+        <a class="dl" href="https://drive.google.com/file/d/1giYqXw1yajeJMDjI6JY6ISywIPmfudCH/view?usp=drive_link" target="_blank" rel="noopener">Logo vàng gold</a>
+        <a class="dl" href="https://drive.google.com/file/d/1RvQZIjqSF-TuS7-HBwgdYUC2pE1QZD1p/view?usp=drive_link" target="_blank" rel="noopener">Logo trắng</a>
+        <a class="dl" href="https://drive.google.com/file/d/1QOIcGs-AiFURT_LvRa_oF_sNWJmXodEV/view?usp=drive_link" target="_blank" rel="noopener">Chữ trắng</a>
+      </div>
+      <div class="dl-group">
+        <h4>Biểu tượng khác</h4>
+        <a class="dl" href="https://drive.google.com/file/d/1DmxDZ9lKsY36a9J-K-2MFyEECivzhdxy/view?usp=drive_link" target="_blank" rel="noopener">Huân chương</a>
+        <a class="dl" href="https://drive.google.com/file/d/12haEIh0qq7DLqiXKuEjjq6lPOY9Ga0Rt/view?usp=drive_link" target="_blank" rel="noopener">Huy hiệu</a>
+        <a class="dl" href="https://drive.google.com/file/d/1S7XZppPiMjEApgux2QFXt_DmFMfiMTpv/view?usp=drive_link" target="_blank" rel="noopener">Watermark</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="triet-ly">
+    <div class="card-head">
+      <div><h2>Triết lý và slogan</h2><p class="sub">Ý nghĩa của logo và cách đặt slogan</p></div>
+    </div>
+
+    <div class="slogan-demo">
+      <div class="sd light"><span class="vni" role="img" aria-label="Thạo nghề - Vững nghiệp - Kiến tạo tương lai">Thaïo ngheâè - Vöõng nghieâïp - Kieâén taïo töông lai</span></div>
+      <div class="sd dark"><span class="vni" role="img" aria-label="Thạo nghề - Vững nghiệp - Kiến tạo tương lai">Thaïo ngheâè - Vöõng nghieâïp - Kieâén taïo töông lai</span></div>
+    </div>
+    <p class="lead">Trường Cao đẳng Công nghệ cao Đồng An TP.HCM đào tạo người học thạo tay nghề, vững vàng trong nghề nghiệp và chủ động kiến tạo tương lai của mình. Logo là hình ảnh cô đọng của cam kết đó.</p>
+
+    <h3 class="sub-h">Ý nghĩa các thành phần trong logo</h3>
+    <div class="meanings">
+      <div class="mean">
+        <h4>Kim đồng hồ: chìa khóa và thước cặp</h4>
+        <p>Chìa khóa mở ra cánh cửa nghề nghiệp, thước cặp tượng trưng cho độ chính xác của kỹ thuật. Hai kim gặp nhau ở tâm cho thấy lý thuyết và thực hành luôn đi cùng nhau.</p>
+      </div>
+      <div class="mean">
+        <h4>Mặt đồng hồ</h4>
+        <p>Giá trị của thời gian, tác phong đúng giờ và kỷ luật nghề nghiệp mà người học được rèn luyện ngay từ trong nhà trường.</p>
+      </div>
+      <div class="mean">
+        <h4>Bánh răng</h4>
+        <p>Công nghệ cao và kỹ thuật cơ khí, nền tảng của các ngành đào tạo. Bánh răng ôm quanh đồng hồ thể hiện sự vận hành đồng bộ, bền bỉ.</p>
+      </div>
+      <div class="mean">
+        <h4>Hoa sen</h4>
+        <p>Phẩm chất của người học: vươn lên từ gian khó, giữ sự thanh cao và bản sắc Việt Nam. Màu hồng của hoa sen cũng là màu của slogan.</p>
+      </div>
+      <div class="mean">
+        <h4>Cuốn sách mở</h4>
+        <p>Nền tảng tri thức nâng đỡ hoa sen. Người học đi lên từ kiến thức vững chắc trước khi bước vào nghề.</p>
+      </div>
+      <div class="mean">
+        <h4>Các vòng cung xanh dương</h4>
+        <p>Vòng tay nhà trường ôm lấy người học, đồng thời là sự kết nối với doanh nghiệp và xã hội.</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Quy tắc đặt slogan</h3>
+    <dl class="spec">
+      <div><dt>Nội dung</dt><dd>Luôn viết nguyên văn <em>Thạo nghề - Vững nghiệp - Kiến tạo tương lai</em>, đủ dấu tiếng Việt. Không đổi thứ tự, không rút gọn, không viết hoa toàn bộ.</dd></div>
+      <div><dt>Font chữ</dt><dd>VNI-Park, chỉ dùng cho slogan. Font này dùng bảng mã VNI, xem lưu ý ở mục Kiểu chữ.</dd></div>
+      <div><dt>Màu chữ</dt><dd>Hồng #EC008C trên nền sáng. Trên nền xanh dương hoặc nền tối, dùng màu trắng.</dd></div>
+      <div><dt>Vị trí</dt><dd>Đặt ngay dưới tên trường hoặc dưới logo, căn thẳng theo tên trường. Trên bố cục dọc, căn giữa theo trục logo.</dd></div>
+      <div><dt>Cỡ chữ</dt><dd>Khoảng một nửa cỡ chữ tên trường. Tối thiểu 8 pt khi in, 12 px trên màn hình.</dd></div>
+      <div><dt>Khoảng cách</dt><dd>Cách dòng tên trường bằng chiều cao một chữ hoa của dòng slogan.</dd></div>
+      <div><dt>Không nên</dt><dd>Kéo giãn, xoay nghiêng, đổ bóng, tạo viền, đặt lên nền ảnh rối làm khó đọc, hoặc đổi sang màu ngoài bộ màu thương hiệu.</dd></div>
+    </dl>
+  </section>
+
+  <section class="card" id="mau-sac">
+    <div class="card-head"><div><h2>Màu sắc thương hiệu</h2><p class="sub">Bấm vào ô màu để sao chép mã HEX</p></div></div>
+    <div class="swatches">
+      <button class="sw copy" data-copy="#0054A6" type="button">
+        <span class="fill" style="background:#0054A6">#0054A6</span>
+        <span class="meta"><b>Xanh dương</b><span>R 0 · G 84 · B 166</span>Niềm tin, kỹ thuật</span>
+      </button>
+      <button class="sw copy" data-copy="#00A651" type="button">
+        <span class="fill" style="background:#00A651">#00A651</span>
+        <span class="meta"><b>Xanh lá</b><span>R 0 · G 166 · B 81</span>Phát triển, công nghệ sạch</span>
+      </button>
+      <button class="sw copy" data-copy="#EC008C" type="button">
+        <span class="fill" style="background:#EC008C">#EC008C</span>
+        <span class="meta"><b>Hồng</b><span>R 236 · G 0 · B 140</span>Hoa sen và slogan</span>
+      </button>
+    </div>
+
+    <h3 class="sub-h">Biến thể màu</h3>
+    <p class="sub" style="margin:0 0 1rem">Dải đậm và nhạt tính từ ba màu chính. Dùng bản nhạt cho nền, bản đậm cho chữ và chi tiết nhấn. Bấm để sao chép mã.</p>
+    <div class="ramps">
+      <div class="ramp"><h4>Xanh dương</h4><div class="vrow">
+        <button class="vchip copy" type="button" data-copy="#003264"><span class="vfill" style="background:#003264;color:#FFFFFF">Đậm 40</span><span class="vmeta">#003264</span></button>
+        <button class="vchip copy" type="button" data-copy="#004385"><span class="vfill" style="background:#004385;color:#FFFFFF">Đậm 20</span><span class="vmeta">#004385</span></button>
+        <button class="vchip copy" type="button" data-copy="#0054A6"><span class="vfill" style="background:#0054A6;color:#FFFFFF">Chuẩn</span><span class="vmeta">#0054A6</span></button>
+        <button class="vchip copy" type="button" data-copy="#407FBC"><span class="vfill" style="background:#407FBC;color:#FFFFFF">Nhạt 25</span><span class="vmeta">#407FBC</span></button>
+        <button class="vchip copy" type="button" data-copy="#80AAD2"><span class="vfill" style="background:#80AAD2;color:#0F2540">Nhạt 50</span><span class="vmeta">#80AAD2</span></button>
+        <button class="vchip copy" type="button" data-copy="#BFD4E9"><span class="vfill" style="background:#BFD4E9;color:#0F2540">Nhạt 75</span><span class="vmeta">#BFD4E9</span></button>
+        <button class="vchip copy" type="button" data-copy="#E6EEF6"><span class="vfill" style="background:#E6EEF6;color:#0F2540">Nhạt 90</span><span class="vmeta">#E6EEF6</span></button>
+      </div></div>
+      <div class="ramp"><h4>Xanh lá</h4><div class="vrow">
+        <button class="vchip copy" type="button" data-copy="#006431"><span class="vfill" style="background:#006431;color:#FFFFFF">Đậm 40</span><span class="vmeta">#006431</span></button>
+        <button class="vchip copy" type="button" data-copy="#008541"><span class="vfill" style="background:#008541;color:#FFFFFF">Đậm 20</span><span class="vmeta">#008541</span></button>
+        <button class="vchip copy" type="button" data-copy="#00A651"><span class="vfill" style="background:#00A651;color:#FFFFFF">Chuẩn</span><span class="vmeta">#00A651</span></button>
+        <button class="vchip copy" type="button" data-copy="#40BC7C"><span class="vfill" style="background:#40BC7C;color:#0F2540">Nhạt 25</span><span class="vmeta">#40BC7C</span></button>
+        <button class="vchip copy" type="button" data-copy="#80D2A8"><span class="vfill" style="background:#80D2A8;color:#0F2540">Nhạt 50</span><span class="vmeta">#80D2A8</span></button>
+        <button class="vchip copy" type="button" data-copy="#BFE9D4"><span class="vfill" style="background:#BFE9D4;color:#0F2540">Nhạt 75</span><span class="vmeta">#BFE9D4</span></button>
+        <button class="vchip copy" type="button" data-copy="#E6F6EE"><span class="vfill edge" style="background:#E6F6EE;color:#0F2540">Nhạt 90</span><span class="vmeta">#E6F6EE</span></button>
+      </div></div>
+      <div class="ramp"><h4>Hồng</h4><div class="vrow">
+        <button class="vchip copy" type="button" data-copy="#8E0054"><span class="vfill" style="background:#8E0054;color:#FFFFFF">Đậm 40</span><span class="vmeta">#8E0054</span></button>
+        <button class="vchip copy" type="button" data-copy="#BD0070"><span class="vfill" style="background:#BD0070;color:#FFFFFF">Đậm 20</span><span class="vmeta">#BD0070</span></button>
+        <button class="vchip copy" type="button" data-copy="#EC008C"><span class="vfill" style="background:#EC008C;color:#FFFFFF">Chuẩn</span><span class="vmeta">#EC008C</span></button>
+        <button class="vchip copy" type="button" data-copy="#F140A9"><span class="vfill" style="background:#F140A9;color:#FFFFFF">Nhạt 25</span><span class="vmeta">#F140A9</span></button>
+        <button class="vchip copy" type="button" data-copy="#F680C6"><span class="vfill" style="background:#F680C6;color:#0F2540">Nhạt 50</span><span class="vmeta">#F680C6</span></button>
+        <button class="vchip copy" type="button" data-copy="#FABFE2"><span class="vfill" style="background:#FABFE2;color:#0F2540">Nhạt 75</span><span class="vmeta">#FABFE2</span></button>
+        <button class="vchip copy" type="button" data-copy="#FDE6F4"><span class="vfill" style="background:#FDE6F4;color:#0F2540">Nhạt 90</span><span class="vmeta">#FDE6F4</span></button>
+      </div></div>
+    </div>
+    <h3 class="sub-h">Màu trung tính</h3>
+    <div class="ramp"><div class="vrow">
+        <button class="vchip copy" type="button" data-copy="#0F2540"><span class="vfill" style="background:#0F2540;color:#FFFFFF">Xanh đen</span><span class="vmeta">#0F2540</span></button>
+        <button class="vchip copy" type="button" data-copy="#5B6F88"><span class="vfill" style="background:#5B6F88;color:#FFFFFF">Xám xanh</span><span class="vmeta">#5B6F88</span></button>
+        <button class="vchip copy" type="button" data-copy="#D6E0EE"><span class="vfill" style="background:#D6E0EE;color:#0F2540">Xám nhạt</span><span class="vmeta">#D6E0EE</span></button>
+        <button class="vchip copy" type="button" data-copy="#EEF3FA"><span class="vfill edge" style="background:#EEF3FA;color:#0F2540">Nền nhạt</span><span class="vmeta">#EEF3FA</span></button>
+        <button class="vchip copy" type="button" data-copy="#FFFFFF"><span class="vfill edge" style="background:#FFFFFF;color:#0F2540">Trắng</span><span class="vmeta">#FFFFFF</span></button>
+    </div></div>
+  </section>
+
+  <section class="card" id="cmyk">
+    <div class="card-head"><div><h2>Hệ màu in (CMYK)</h2><p class="sub">Dùng cho ấn phẩm in</p></div></div>
+    <div class="swatches">
+      <button class="sw copy" data-copy="C97 M74 Y1 K0" type="button">
+        <span class="fill" style="background:#0655A5">Xanh dương</span>
+        <span class="meta"><b>C 97 · M 74 · Y 1 · K 0</b><span>Bấm để sao chép</span></span>
+      </button>
+      <button class="sw copy" data-copy="C86 M18 Y100 K4" type="button">
+        <span class="fill" style="background:#099146">Xanh lá</span>
+        <span class="meta"><b>C 86 · M 18 · Y 100 · K 4</b><span>Bấm để sao chép</span></span>
+      </button>
+      <button class="sw copy" data-copy="C9 M97 Y17 K0" type="button">
+        <span class="fill" style="background:#DB227C">Hồng</span>
+        <span class="meta"><b>C 9 · M 97 · Y 17 · K 0</b><span>Bấm để sao chép</span></span>
+      </button>
+    </div>
+    <p class="warn"><b>Lưu ý:</b> Các ấn phẩm in như standee, backdrop, brochure dùng hệ màu CMYK. Màu hiển thị ở trên là bản xem trước của màu in trên màn hình, nên sẽ hơi khác mã HEX ở mục Màu sắc thương hiệu.</p>
+  </section>
+
+  <section class="card" id="kieu-chu">
+    <div class="card-head"><div><h2>Kiểu chữ (Font)</h2><p class="sub">Ba font dùng trong toàn bộ hệ thống nhận diện</p></div></div>
+    <div class="fonts">
+
+      <article class="frow">
+        <div class="fhead">
+          <div class="aa" style="font-family:'UVF BankGothic Md BT'">Aa</div>
+          <div class="fname"><h3>UVF BankGothic Md BT</h3><p>Tên trường, tiêu đề lớn, tiêu đề ấn phẩm.</p></div>
+          <a class="dl" href="https://drive.google.com/file/d/1bw-g7lEHhLrcQ-yyVVPv-f7GKZC91rSk/view?usp=drive_link" target="_blank" rel="noopener">Tải font</a>
+        </div>
+        <p class="spec-big" style="font-family:'UVF BankGothic Md BT'">TRƯỜNG CAO ĐẲNG CÔNG NGHỆ CAO ĐỒNG AN TP.HCM</p>
+        <p class="glyphs" style="font-family:'UVF BankGothic Md BT'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 ĂÂÊÔƠƯĐ</p>
+      </article>
+
+      <article class="frow">
+        <div class="fhead">
+          <div class="aa" style="font-family:'VNI-Park';font-size:3.2rem">Aa</div>
+          <div class="fname"><h3>VNI-Park</h3><p>Chỉ dùng cho slogan.</p></div>
+          <a class="dl" href="https://drive.google.com/file/d/1z7ifCUg4Y5YEQVzfcnpQD5wCOFIjBgE-/view?usp=drive_link" target="_blank" rel="noopener">Tải font</a>
+        </div>
+        <p class="spec-big" style="color:var(--pink);font-size:clamp(1.4rem,3.4vw,2.1rem)"><span class="vni" role="img" aria-label="Thạo nghề - Vững nghiệp - Kiến tạo tương lai">Thaïo ngheâè - Vöõng nghieâïp - Kieâén taïo töông lai</span></p>
+        <p class="glyphs" style="font-family:'VNI-Park';font-size:1.3rem">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789</p>
+        <p class="warn"><b>Lưu ý:</b> VNI-Park là font bảng mã VNI, không phải Unicode. Trong phần mềm thiết kế, cần gõ bằng kiểu gõ VNI và bảng mã VNI Windows. Gõ chữ Unicode sẽ bị thiếu chữ hoặc lỗi dấu (ví dụ Đ, ạ, ế, ơ, ư).</p>
+      </article>
+
+      <article class="frow">
+        <div class="fhead">
+          <div class="aa" style="font-family:'Inter Tight';font-weight:600">Aa</div>
+          <div class="fname"><h3>Inter Tight</h3><p>Văn bản, nội dung và chữ viết thông thường.</p></div>
+          <a class="dl" href="https://drive.google.com/drive/folders/1QcP42ZrP3K3nPfweJLmeeyC7cE4gCVVR?usp=drive_link" target="_blank" rel="noopener">Tải font</a>
+        </div>
+        <div class="weights">
+          <span style="font-weight:400">Regular 400</span>
+          <span style="font-weight:500">Medium 500</span>
+          <span style="font-weight:600">SemiBold 600</span>
+          <span style="font-weight:700">Bold 700</span>
+          <span style="font-style:italic">Italic</span>
+        </div>
+        <p class="spec-body">Trường Cao đẳng Công nghệ cao Đồng An TP.HCM đào tạo nguồn nhân lực kỹ thuật chất lượng cao, gắn kết chặt chẽ với doanh nghiệp để người học có việc làm ngay sau khi tốt nghiệp.</p>
+        <p class="glyphs" style="font-family:'Inter Tight'">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 ĂÂÊÔƠƯĐ ăâêôơưđ</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="card" id="linh-vat">
+    <div class="card-head"><div><h2>Linh vật và icon</h2><p class="sub">Súp lơ và bộ biểu tượng hỗ trợ</p></div></div>
+    <div class="mascot-wrap">
+      <figure class="fig" style="margin:0">
+        <div class="logo-box"><img src="assets/img/mascot.png" alt="Linh vật súp lơ của Trường Cao đẳng Công nghệ cao Đồng An TP.HCM" width="440" height="588" style="max-height:340px"></div>
+        <figcaption class="cap"><b>Linh vật súp lơ</b></figcaption>
+      </figure>
+      <div>
+        <p class="lead" style="margin-top:0">Súp lơ là linh vật của Trường Cao đẳng Công nghệ cao Đồng An TP.HCM. Tán lá xanh cùng tông với xanh lá thương hiệu, gương mặt thân thiện giúp ấn phẩm gần gũi hơn với học sinh, sinh viên.</p>
+        <h3 class="sub-h" style="margin-top:1.25rem">Quy tắc dùng linh vật</h3>
+        <ol class="rules">
+          <li>Luôn dùng đúng hình tượng súp lơ gốc, không vẽ lại.</li>
+          <li>Không đổi màu, không kéo giãn, không thêm hoặc bỏ chi tiết.</li>
+          <li>Đặt trên nền sáng hoặc nền màu thương hiệu, chừa khoảng trống quanh linh vật.</li>
+          <li>Chữ đi kèm linh vật dùng đúng font của trường.</li>
+        </ol>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Icon và graphic</h3>
+    <p class="sub" style="margin:0 0 1rem">Bộ biểu tượng nét mảnh, bo tròn, dùng màu xanh dương hoặc màu thương hiệu. Bấm vào icon để sao chép mã SVG.</p>
+    <div class="icons">
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng mũ cử nhân" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M2 9l10-5 10 5-10 5z'/><path d='M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5'/><path d='M22 9v6'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg><span>Mũ cử nhân</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng sách mở" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z'/><path d='M12 6v14'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2z"/><path d="M12 6v14"/></svg><span>Sách mở</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng bánh răng" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='6.5'/><circle cx='12' cy='12' r='2.5'/><path d='M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M16.6 7.4L19 5M7.4 7.4L5 5M16.6 16.6L19 19M7.4 16.6L5 19'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M16.6 7.4L19 5M7.4 7.4L5 5M16.6 16.6L19 19M7.4 16.6L5 19"/></svg><span>Bánh răng</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng máy tính" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='4' y='5' width='16' height='11' rx='1.5'/><path d='M2 19.5h20'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19.5h20"/></svg><span>Máy tính</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng ý tưởng" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M9 18h6M10 21h4'/><path d='M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Ý tưởng</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng giải thưởng" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M8 4h8v5a4 4 0 0 1-8 0z'/><path d='M8 6H4v1a3 3 0 0 0 4 2.8M16 6h4v1a3 3 0 0 1-4 2.8'/><path d='M12 13v4M9 20.5h6M10 17h4v3.5h-4z'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a3 3 0 0 0 4 2.8M16 6h4v1a3 3 0 0 1-4 2.8"/><path d="M12 13v4M9 20.5h6M10 17h4v3.5h-4z"/></svg><span>Giải thưởng</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng mục tiêu" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='5'/><circle cx='12' cy='12' r='1.2'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><span>Mục tiêu</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng tăng trưởng" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 20.5h18'/><rect x='5' y='12' width='3' height='8.5'/><rect x='10.5' y='8' width='3' height='12.5'/><rect x='16' y='4' width='3' height='16.5'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5h18"/><rect x="5" y="12" width="3" height="8.5"/><rect x="10.5" y="8" width="3" height="12.5"/><rect x="16" y="4" width="3" height="16.5"/></svg><span>Tăng trưởng</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng ngôi trường" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18'/><path d='M5 21V10l7-5 7 5v11'/><path d='M9.5 21v-5h5v5'/><path d='M12 5V2.5'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9.5 21v-5h5v5"/><path d="M12 5V2.5"/></svg><span>Ngôi trường</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng địa điểm" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z'/><circle cx='12' cy='10' r='2.3'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Địa điểm</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng điện thoại" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg><span>Điện thoại</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng thư" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='M3.5 7l8.5 6 8.5-6'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg><span>Thư</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng lịch" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3.5' y='5' width='17' height='15' rx='2'/><path d='M3.5 10h17M8 3v4M16 3v4'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Lịch</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng đồng hồ" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3.5 2'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span>Đồng hồ</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng hoa sen" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 4c2.5 2.5 3.5 5 3.5 8S14 17 12 18.5C10 17 8.5 15 8.5 12S9.5 6.5 12 4z'/><path d='M12 18.5c-3 0-6.5-1.5-8-5 2.5-.5 4.7.2 6.2 1.8M12 18.5c3 0 6.5-1.5 8-5-2.5-.5-4.7.2-6.2 1.8'/><path d='M4 21.5h16'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4c2.5 2.5 3.5 5 3.5 8S14 17 12 18.5C10 17 8.5 15 8.5 12S9.5 6.5 12 4z"/><path d="M12 18.5c-3 0-6.5-1.5-8-5 2.5-.5 4.7.2 6.2 1.8M12 18.5c3 0 6.5-1.5 8-5-2.5-.5-4.7.2-6.2 1.8"/><path d="M4 21.5h16"/></svg><span>Hoa sen</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng chứng chỉ" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='4' width='18' height='12' rx='1.5'/><path d='M7 8.5h10M7 11.5h6'/><path d='M15.5 16l-.8 5 2.3-1.4 2.3 1.4-.8-5'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 8.5h10M7 11.5h6"/><path d="M15.5 16l-.8 5 2.3-1.4 2.3 1.4-.8-5"/></svg><span>Chứng chỉ</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng người học" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='8' r='3.5'/><path d='M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg><span>Người học</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng nhóm" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='8.5' r='3'/><circle cx='17' cy='9.5' r='2.4'/><path d='M3 19.5c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14c3 .2 5.5 2.2 5.5 5.5'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3 19.5c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 14c3 .2 5.5 2.2 5.5 5.5"/></svg><span>Nhóm</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng khởi nghiệp" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M12 3c3 2 4.5 5.5 4.5 9l-2.2 2.2H9.7L7.5 12C7.5 8.5 9 5 12 3z'/><circle cx='12' cy='10' r='1.6'/><path d='M9.7 14.2L7 17l2.3-.3M14.3 14.2L17 17l-2.3-.3M12 17v4'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3 2 4.5 5.5 4.5 9l-2.2 2.2H9.7L7.5 12C7.5 8.5 9 5 12 3z"/><circle cx="12" cy="10" r="1.6"/><path d="M9.7 14.2L7 17l2.3-.3M14.3 14.2L17 17l-2.3-.3M12 17v4"/></svg><span>Khởi nghiệp</span></button>
+        <button class="ico copy" type="button" data-label="mã SVG biểu tượng vi mạch" data-copy="<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><rect x='7' y='7' width='10' height='10' rx='1.5'/><rect x='10' y='10' width='4' height='4'/><path d='M9 3v4M12 3v4M15 3v4M9 17v4M12 17v4M15 17v4M3 9h4M3 12h4M3 15h4M17 9h4M17 12h4M17 15h4'/></svg>"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="10" y="10" width="4" height="4"/><path d="M9 3v4M12 3v4M15 3v4M9 17v4M12 17v4M15 17v4M3 9h4M3 12h4M3 15h4M17 9h4M17 12h4M17 15h4"/></svg><span>Vi mạch</span></button>
+    </div>
+  </section>
+
+  <section class="card" id="don-vi">
+    <div class="card-head"><div><h2>Đơn vị trực thuộc</h2><p class="sub">Khoa, phòng ban, trung tâm và đoàn thể của Trường Cao đẳng Công nghệ cao Đồng An TP.HCM. Các đơn vị dùng chung logo của trường.</p></div></div>
+    <div class="units">
+      <div class="unit"><h3>Khoa <span class="count">9</span></h3><ul>
+        <li>Y-Dược - Tạo mẫu và Chăm sóc sắc đẹp</li>
+        <li>Du lịch</li>
+        <li>Kinh tế</li>
+        <li>Ngoại ngữ</li>
+        <li>Cơ khí</li>
+        <li>Công nghệ Ô tô</li>
+        <li>Công nghệ Điện</li>
+        <li>Công nghệ Thông tin</li>
+        <li>Văn hóa</li>
+      </ul></div>
+      <div class="unit"><h3>Phòng ban <span class="count">4</span></h3><ul>
+        <li>Đào tạo</li>
+        <li>Tổ chức - Hành chính</li>
+        <li>Kế hoạch - Tài chính</li>
+        <li>Phòng Công tác Học sinh - Sinh viên</li>
+      </ul></div>
+      <div class="unit"><h3>Trung tâm <span class="count">6</span></h3><ul>
+        <li>Trung tâm đào tạo và ứng dụng AI toàn cầu</li>
+        <li>Trung tâm tuyển sinh</li>
+        <li>Khảo thí và đảm bảo chất lượng</li>
+        <li>Thông tin thư viện</li>
+        <li>Gò hàn</li>
+        <li>Ngoại ngữ - Tin học</li>
+      </ul></div>
+      <div class="unit"><h3>Đoàn thể <span class="count">4</span></h3><ul>
+        <li>Chi bộ</li>
+        <li>Công đoàn</li>
+        <li>Đoàn thanh niên</li>
+        <li>Câu lạc bộ/Hội/Nhóm</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section class="card" id="facebook">
+    <div class="card-head"><div><h2>Kích thước đăng ảnh Facebook</h2><p class="sub">Bố cục và tỉ lệ ảnh khi đăng bài. Ảnh dùng hệ màu RGB, đơn vị pixel.</p></div></div>
+    <!-- Muốn sửa kích thước: đổi chữ trong từng ô (div class="b"). Muốn đổi bố cục: sửa grid-template-columns, grid-template-rows ở khung và grid-row, grid-column ở từng ô. -->
+    <div class="fbs">
+      <figure class="fb">
+        <figcaption>Ảnh đơn</figcaption>
+        <div class="fbf" style="grid-template-columns:1fr;grid-template-rows:1fr">
+          <div class="b" style="grid-row:1/2;grid-column:1/2"><b>Ảnh đơn</b><span>1200 × 1200 px</span></div>
+        </div>
+      </figure>
+      <figure class="fb">
+        <figcaption>3 ảnh, chính ngang</figcaption>
+        <div class="fbf" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">
+          <div class="b" style="grid-row:1/2;grid-column:1/3"><b>Ảnh chính ngang</b><span>1920 × 960 px</span></div>
+          <div class="b" style="grid-row:2/3;grid-column:1/2"><b>Ảnh phụ</b><span>1920 × 1920 px</span></div>
+          <div class="b" style="grid-row:2/3;grid-column:2/3"><b>Ảnh phụ</b><span>1920 × 1920 px</span></div>
+        </div>
+      </figure>
+      <figure class="fb">
+        <figcaption>3 ảnh, chính dọc</figcaption>
+        <div class="fbf" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">
+          <div class="b" style="grid-row:1/3;grid-column:1/2"><b>Ảnh chính dọc</b><span>960 × 1920 px</span></div>
+          <div class="b" style="grid-row:1/2;grid-column:2/3"><b>Ảnh phụ</b><span>1920 × 1920 px</span></div>
+          <div class="b" style="grid-row:2/3;grid-column:2/3"><b>Ảnh phụ</b><span>1920 × 1920 px</span></div>
+        </div>
+      </figure>
+      <figure class="fb">
+        <figcaption>4 ảnh, lưới đều</figcaption>
+        <div class="fbf" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr">
+          <div class="b" style="grid-row:1/2;grid-column:1/2"><b>Ảnh 1</b><span>1920 × 1920 px</span></div>
+          <div class="b" style="grid-row:1/2;grid-column:2/3"><b>Ảnh 2</b><span>1920 × 1920 px</span></div>
+          <div class="b" style="grid-row:2/3;grid-column:1/2"><b>Ảnh 3</b><span>1920 × 1920 px</span></div>
+          <div class="b" style="grid-row:2/3;grid-column:2/3"><b>Ảnh 4</b><span>1920 × 1920 px</span></div>
+        </div>
+      </figure>
+      <figure class="fb">
+        <figcaption>4 ảnh, chính ngang</figcaption>
+        <div class="fbf" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:2fr 1fr">
+          <div class="b" style="grid-row:1/2;grid-column:1/4"><b>Ảnh chính ngang</b><span>1920 × 1280 px</span></div>
+          <div class="b s" style="grid-row:2/3;grid-column:1/2"><span>1280 × 1280</span></div>
+          <div class="b s" style="grid-row:2/3;grid-column:2/3"><span>1280 × 1280</span></div>
+          <div class="b s" style="grid-row:2/3;grid-column:3/4"><span>1280 × 1280</span></div>
+        </div>
+      </figure>
+      <figure class="fb">
+        <figcaption>4 ảnh, chính dọc</figcaption>
+        <div class="fbf" style="grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr 1fr">
+          <div class="b" style="grid-row:1/4;grid-column:1/2"><b>Ảnh chính dọc</b><span>1280 × 1920 px</span></div>
+          <div class="b s" style="grid-row:1/2;grid-column:2/3"><span>1280 × 1280</span></div>
+          <div class="b s" style="grid-row:2/3;grid-column:2/3"><span>1280 × 1280</span></div>
+          <div class="b s" style="grid-row:3/4;grid-column:2/3"><span>1280 × 1280</span></div>
+        </div>
+      </figure>
+      <figure class="fb">
+        <figcaption>5 ảnh trở lên, ngang</figcaption>
+        <div class="fbf" style="grid-template-columns:1fr 1fr 1fr 1fr 1fr 1fr;grid-template-rows:3fr 2fr">
+          <div class="b" style="grid-row:1/2;grid-column:1/4"><b>Ảnh chính</b><span>1920 × 1920 px</span></div>
+          <div class="b" style="grid-row:1/2;grid-column:4/7"><b>Ảnh chính</b><span>1920 × 1920 px</span></div>
+          <div class="b s" style="grid-row:2/3;grid-column:1/3"><span>1280 × 1280</span></div>
+          <div class="b s" style="grid-row:2/3;grid-column:3/5"><span>1280 × 1280</span></div>
+          <div class="b s" style="grid-row:2/3;grid-column:5/7"><span>1280 × 1280</span></div>
+        </div>
+      </figure>
+      <figure class="fb">
+        <figcaption>5 ảnh trở lên, dọc</figcaption>
+        <div class="fbf" style="grid-template-columns:3fr 2fr;grid-template-rows:1fr 1fr 1fr 1fr 1fr 1fr">
+          <div class="b" style="grid-row:1/4;grid-column:1/2"><b>Ảnh chính</b><span>1920 × 1920 px</span></div>
+          <div class="b" style="grid-row:4/7;grid-column:1/2"><b>Ảnh chính</b><span>1920 × 1920 px</span></div>
+          <div class="b s" style="grid-row:1/3;grid-column:2/3"><span>1280 × 1280</span></div>
+          <div class="b s" style="grid-row:3/5;grid-column:2/3"><span>1280 × 1280</span></div>
+          <div class="b s" style="grid-row:5/7;grid-column:2/3"><span>1280 × 1280</span></div>
+        </div>
+      </figure>
+    </div>
+    <p class="cap" style="margin-top:1rem;text-align:left">Bố cục minh họa, tỉ lệ các ô có thể lệch nhẹ so với kích thước ghi trong ô. Kích thước ghi trong ô là kích thước ảnh nên xuất.</p>
+  </section>
+
+  <div class="row">
+    <section class="card" id="pho-bien">
+      <div class="card-head"><div><h2>Các size phổ biến</h2><p class="sub">Kích thước chuẩn cho ấn phẩm số và in</p></div></div>
+      <div class="sgroup">
+      <div class="shead"><span class="badge2 cm">CMYK</span><span>Ấn phẩm in</span></div>
+      <ul class="slist">
+        <li><span class="sn">Standee <small>dọc</small></span><span class="sv">0,8 m × 1,8 m</span></li>
+        <li><span class="sn">Bảng tên</span><span class="sv">3,51 m × 0,81 m</span></li>
+        <li><span class="sn">Bảng trao học bổng</span><span class="sv">300 × 500 mm</span></li>
+        <li><span class="sn">Backdrop chào đón <small>đặt ở hội trường A</small></span><span class="sv">3 m × 2,8 m</span></li>
+      </ul>
+    </div>
+    <div class="sgroup">
+      <div class="shead"><span class="badge2 rg">RGB</span><span>Màn hình LED và kỹ thuật số</span></div>
+      <ul class="slist">
+        <li><span class="sn">Màn hình LED hội trường A</span><span class="sv">5 m × 3 m</span></li>
+        <li><span class="sn">Màn hình LED hội trường B</span><span class="sv">5 m × 3 m</span></li>
+        <li><span class="sn">Cover fanpage</span><span class="sv">3302 × 1258 px</span></li>
+      </ul>
+    </div>
+    </section>
+    <section class="card" id="quy-tac">
+      <div class="card-head"><div><h2>Quy tắc chung</h2><p class="sub">Nguyên tắc dùng nhận diện thương hiệu</p></div></div>
+      <ol class="rules">
+        <li>Luôn chừa vùng an toàn quanh logo, tối thiểu bằng 1/4 chiều rộng biểu tượng.</li>
+        <li>Không kéo giãn, xoay nghiêng, đổi màu hoặc thêm hiệu ứng (đổ bóng, viền, phát sáng) vào logo.</li>
+        <li>Ấn phẩm in dùng mã CMYK chuẩn. Ấn phẩm số (website, mạng xã hội, màn hình LED) dùng RGB.</li>
+        <li>Logo màu chuẩn đặt trên nền sáng. Nền xanh dương hoặc nền tối dùng bản trắng.</li>
+        <li>Kích thước logo tối thiểu: 20 mm khi in, 80 px trên màn hình.</li>
+        <li>Hạn chế dùng bản đen. Bản vàng gold dành cho ấn phẩm trang trọng như giấy khen, thiệp, kỷ niệm.</li>
+        <li>Luôn viết đầy đủ tên Trường Cao đẳng Công nghệ cao Đồng An TP.HCM, không viết tắt.</li>
+        <li>Chỉ dùng ba font của trường: UVF BankGothic Md BT cho tên trường và tiêu đề, VNI-Park cho slogan, Inter Tight cho nội dung.</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="card" id="da-nen-tang">
+    <div class="card-head"><div><h2>Size truyền thông đa nền tảng</h2><p class="sub">Landing page, banner web, cover mạng xã hội, Zalo. Đơn vị pixel, hệ màu RGB.</p></div></div>
+    <ul class="slist cols">
+        <li><span class="sn">Landing page</span><span class="sv">1920 × 1080 px</span></li>
+        <li><span class="sn">Banner website</span><span class="sv">1920 × 750 px</span></li>
+        <li><span class="sn">Cover Facebook fanpage</span><span class="sv">3302 × 1258 px</span></li>
+        <li><span class="sn">Cover YouTube <small>vùng an toàn giữa 1546 × 423</small></span><span class="sv">2560 × 1440 px</span></li>
+        <li><span class="sn">Cover LinkedIn</span><span class="sv">1128 × 191 px</span></li>
+        <li><span class="sn">Banner Zalo OA</span><span class="sv">640 × 340 px</span></li>
+        <li><span class="sn">Bài đăng vuông Facebook, Instagram</span><span class="sv">1200 × 1200 px</span></li>
+        <li><span class="sn">Bài đăng dọc Instagram</span><span class="sv">1080 × 1350 px</span></li>
+        <li><span class="sn">Story, Reels, TikTok</span><span class="sv">1080 × 1920 px</span></li>
+        <li><span class="sn">Key visual chính</span><span class="sv">1920 × 1080 px</span></li>
+    </ul>
+  </section>
+
+  <section class="card" id="su-kien">
+    <div class="card-head"><div><h2>Size thiết kế cho sự kiện</h2><p class="sub">Standee, backdrop, bảng trao giải, thẻ đeo, thư mời</p></div></div>
+    <div class="sgroup">
+      <div class="shead"><span class="badge2 cm">CMYK</span><span>Ấn phẩm in</span></div>
+      <ul class="slist cols">
+        <li><span class="sn">Bìa sổ tay kỷ yếu <small>A4, 2 mặt trước và sau</small></span><span class="sv">210 × 297 mm</span></li>
+        <li><span class="sn">Menu tiệc</span><span class="sv">19 × 23 cm</span></li>
+        <li><span class="sn">Thẻ đeo ban tổ chức</span><span class="sv">7,5 × 11 cm</span></li>
+        <li><span class="sn">Hashtag cầm tay</span><span class="sv">30 × 40 cm</span></li>
+        <li><span class="sn">Giấy chứng nhận <small>A4 ngang</small></span><span class="sv">297 × 210 mm</span></li>
+      </ul>
+    </div>
+    <div class="sgroup">
+      <div class="shead"><span class="badge2 rg">RGB</span><span>Ấn phẩm số</span></div>
+      <ul class="slist cols">
+        <li><span class="sn">Thư mời điện tử</span><span class="sv">1200 × 1990 px</span></li>
+        <li><span class="sn">Poster sự kiện Facebook</span><span class="sv">1920 × 1080 px</span></li>
+        <li><span class="sn">Poster truyền thông</span><span class="sv">1200 × 1200 px</span></li>
+        <li><span class="sn">Key visual chính</span><span class="sv">1920 × 1080 px</span></li>
+      </ul>
+    </div>
+    <p class="cap" style="text-align:left;margin-top:1rem">Standee, bảng tên, bảng trao học bổng, backdrop và màn hình LED hội trường: xem mục Các size phổ biến.</p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">Trường Cao đẳng Công nghệ cao Đồng An TP.HCM · Ghi chú thiết kế</div>
+</footer>
+
+<button class="to-top" id="totop" type="button" aria-label="Lên đầu trang">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  var toast = document.getElementById('toast'), tt;
+  function say(msg) {
+    toast.textContent = msg; toast.hidden = false;
+    clearTimeout(tt); tt = setTimeout(function () { toast.hidden = true; }, 1800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  document.querySelectorAll('.copy[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-copy');
+      var lab = b.getAttribute('data-label') || t;
+      var done = function () { say('Đã sao chép ' + lab); };
+      var fail = function () { say(fallbackCopy(t) ? 'Đã sao chép ' + lab : 'Không sao chép được, hãy thử lại'); };
+      try { navigator.clipboard.writeText(t).then(done, fail); } catch (e) { fail(); }
+    });
+  });
+  document.getElementById('totop').addEventListener('click', function () {
+    window.scrollTo({ top: 0 });
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('#navlinks a'));
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          links.forEach(function (l) { l.classList.remove('on'); });
+          var a = map[en.target.id];
+          if (a) {
+            a.classList.add('on');
+            var box = a.parentNode;
+            box.scrollLeft = a.offsetLeft - box.clientWidth / 2 + a.clientWidth / 2;
+          }
+        }
+      });
+    }, { rootMargin: '-90px 0px -65% 0px' });
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+  }
+})();
+</script>
+</body>
+</html>
